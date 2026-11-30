@@ -1,86 +1,156 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tempira</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.9/standalone/umd/vis-network.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#0d0d0d;--panel:#151515;--borde:#333;--rojo:#e4151b;--txt:#eee}
+:root{--bg:#0d0d0d;--panel:#151515;--borde:#283548;--rojo:#EF4444;--txt:#eee;--cian:#22D3EE}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh}
-header{padding:20px 24px;border-bottom:1px solid var(--borde);display:flex;align-items:center;gap:10px}
-.logo{font-size:24px;font-weight:800}.logo b{color:#fff}
-.punto{display:inline-block;width:20px;height:20px;background:var(--rojo);border-radius:50%;vertical-align:middle;margin-left:1px}
-main{max-width:900px;margin:0 auto;padding:24px}
+body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--txt)}
+header{padding:16px 24px;border-bottom:1px solid var(--borde)}
+main{max-width:920px;margin:0 auto;padding:24px}
 form{display:grid;gap:14px;background:var(--panel);padding:20px;border:1px solid var(--borde);border-radius:12px}
 label{font-size:13px;color:#aaa}
 input[type=url],input[type=number]{width:100%;padding:10px;background:#0d0d0d;border:1px solid var(--borde);border-radius:8px;color:#fff;font-size:15px}
 .fila{display:flex;gap:14px}.fila>div{flex:1}
-button{background:var(--rojo);color:#fff;border:0;padding:12px;border-radius:8px;font-size:16px;font-weight:600;cursor:pointer}
+button{background:var(--rojo);color:#fff;border:0;padding:12px;border-radius:8px;font-size:16px;font-weight:600;cursor:pointer;font-family:Chakra Petch,system-ui,sans-serif;letter-spacing:1px}
 button:disabled{opacity:.5;cursor:default}
-.barra{height:8px;background:#222;border-radius:4px;overflow:hidden;margin-top:6px;display:none}
-.barra>div{height:100%;width:0;background:var(--rojo);transition:width .3s}
-#consola{display:none;margin-top:6px;background:#000;border:1px solid var(--borde);border-radius:8px;padding:12px;font-family:ui-monospace,monospace;font-size:12px;max-height:200px;overflow:auto;white-space:pre-wrap}
-#resultado{display:none;margin-top:20px}
-iframe{width:100%;height:82vh;border:1px solid var(--borde);border-radius:12px;background:#0d0d0d}
-.aviso{font-size:12px;color:#888}.error{color:#ef5350}
-a{color:#7cc4ff}
-</style><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet"></head><body>
+#estado{display:none;margin-top:14px;padding:12px;border:1px solid var(--borde);border-radius:8px;font-size:14px}
+#estado.ok{border-color:#2e7d32}#estado.err{border-color:var(--rojo);color:#ef9a9a}
+.aviso{font-size:12px;color:#888}
+#vista{display:none;gap:16px;margin-top:20px;height:80vh}
+#mapa{flex:1.4;border:1px solid var(--borde);border-radius:12px}
+#panel{flex:1;overflow:auto;padding:16px;background:var(--panel);border:1px solid var(--borde);border-radius:12px}
+#panel h3{margin:14px 0 6px}a{color:#7cc4ff}
+.chip{display:inline-block;padding:2px 8px;border-radius:10px;margin-right:6px;font-size:12px}
+code{background:#222;padding:1px 5px;border-radius:4px;font-size:12px}
+details{border-top:1px solid #2a2a2a;padding:6px 0}summary{cursor:pointer;font-weight:600;font-size:14px}
+ul{padding-left:18px;margin:6px 0}li{margin:4px 0;font-size:13px;word-break:break-all}
+table{font-size:13px;width:100%;border-collapse:collapse}td{padding:3px 6px;vertical-align:top;word-break:break-all}
+td:first-child{color:#999;white-space:nowrap;word-break:normal}
+.avisos{background:#3a2a00;border:1px solid #b28704;padding:8px;border-radius:6px;font-size:13px;margin:8px 0;line-height:1.6}
+.avisos.ok{background:#0f2a12;border-color:#2e7d32}
+.texto{white-space:pre-wrap;font-size:13px;max-height:400px;overflow:auto;background:#0d0d0d;padding:8px;border-radius:6px}
+.no{color:#ef5350}.vacio{color:#777;font-size:13px}img.cap{width:100%;border:1px solid #333;margin-top:8px;border-radius:6px}
+</style></head><body>
 <header>
-<svg width="168" height="44" viewBox="0 0 168 44" role="img" xmlns="http://www.w3.org/2000/svg" aria-label="Tempira">
+<svg width="200" height="42" viewBox="0 0 200 42" role="img" xmlns="http://www.w3.org/2000/svg" aria-label="Tempira">
 <defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22D3EE"/><stop offset="1" stop-color="#6366F1"/></linearGradient></defs>
-<rect x="4" y="6" width="34" height="34" rx="9" fill="#0B1220" stroke="#1E293B"/>
-<path d="M13 16 H29 M21 16 V30" stroke="#334155" stroke-width="2.4" stroke-linecap="round" fill="none"/>
-<circle cx="13" cy="16" r="3.2" fill="url(#tg)"/>
-<circle cx="29" cy="16" r="3.2" fill="url(#tg)"/>
-<circle cx="21" cy="30" r="3.2" fill="url(#tg)"/>
-<circle cx="21" cy="16" r="7" fill="none" stroke="#EF4444" stroke-opacity="0.3" stroke-width="1.5"/>
-<circle cx="21" cy="16" r="4.4" fill="#EF4444"/>
-<text x="48" y="28" font-family="system-ui,Segoe UI,sans-serif" font-size="20" font-weight="700" fill="#F8FAFC" letter-spacing="0.4">Tempira</text>
+<rect x="3" y="4" width="34" height="34" rx="9" fill="#0B1220" stroke="#283548"/>
+<g transform="translate(3,4)">
+<path d="M9 14 H25 M17 14 V27" stroke="#2F3E52" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+<rect x="5.5" y="10.5" width="7" height="7" rx="1.4" fill="url(#tg)"/>
+<rect x="21.5" y="10.5" width="7" height="7" rx="1.4" fill="url(#tg)"/>
+<rect x="13.5" y="23.5" width="7" height="7" rx="1.4" fill="url(#tg)"/>
+<rect x="11" y="8" width="12" height="12" rx="2" fill="none" stroke="#EF4444" stroke-opacity="0.28" stroke-width="1.3"/>
+<rect x="13" y="10" width="8" height="8" rx="1.6" fill="#EF4444"/>
+</g>
+<text x="48" y="28" font-family="Chakra Petch,system-ui,sans-serif" font-size="21" font-weight="600" fill="#F8FAFC" letter-spacing="3">TEMPIRA</text>
 </svg>
 </header>
 <main>
 <form id="f">
 <div><label>URL del sitio</label><input type="url" id="url" placeholder="https://ejemplo.com" required></div>
 <div class="fila">
-<div><label>MÃƒÂ¡x. pÃƒÂ¡ginas</label><input type="number" id="max" value="20" min="1" max="200"></div>
+<div><label>Máx. páginas</label><input type="number" id="max" value="20" min="1" max="200"></div>
 <div><label>Profundidad</label><input type="number" id="prof" value="2" min="0" max="6"></div>
 </div>
-<label><input type="checkbox" id="params"> Tratar cada parÃƒÂ¡metro como pÃƒÂ¡gina distinta</label>
-<button type="submit" id="btn">Analizar</button>
-<div class="barra" id="barra"><div></div></div>
-<div id="consola"></div>
-<div class="error" id="error"></div>
-<p class="aviso">Tempira solo explora pÃƒÂ¡ginas pÃƒÂºblicas del mismo dominio, respeta robots.txt y no entra en zonas con login.</p>
+<label><input type="checkbox" id="params"> Tratar cada parámetro como página distinta</label>
+<button type="submit" id="btn">ANALIZAR</button>
+<div id="estado"></div>
+<p class="aviso">Tempira explora páginas públicas del mismo dominio, respeta robots.txt y no entra en zonas con login. El motor gratuito puede tardar hasta un minuto en despertar la primera vez.</p>
 </form>
-<div id="resultado">
-<p><a id="abrir" target="_blank">Abrir el informe en otra pestaÃƒÂ±a Ã¢â€ â€”</a></p>
-<iframe id="marco"></iframe>
-</div>
+<div id="vista"><div id="mapa"></div><div id="panel"></div></div>
+<p style="margin-top:12px"><label style="font-size:13px"><input type="checkbox" id="secundarios"> Mostrar enlaces secundarios en el mapa</label></p>
 </main>
 <script>
-const g=i=>document.getElementById(i);
-const f=g("f"),btn=g("btn"),barra=g("barra"),relleno=barra.firstElementChild;
-const consola=g("consola"),err=g("error"),resultado=g("resultado"),marco=g("marco"),abrir=g("abrir");
-let hecho=false;
-f.onsubmit=e=>{
-  e.preventDefault();hecho=false;
-  err.textContent="";consola.textContent="";consola.style.display="block";
-  barra.style.display="block";relleno.style.width="0";resultado.style.display="none";
-  btn.disabled=true;btn.textContent="AnalizandoÃ¢â‚¬Â¦";
-  const q=new URLSearchParams({url:g("url").value,max:g("max").value,prof:g("prof").value,params:g("params").checked?"1":"0"});
-  const es=new EventSource("/analizar?"+q.toString());
-  const terminar=()=>{btn.disabled=false;btn.textContent="Analizar";es.close();};
-  es.addEventListener("log",ev=>{
-    const l=JSON.parse(ev.data);
-    consola.textContent+=l+"\n";consola.scrollTop=consola.scrollHeight;
-    const m=l.match(/\[(\d+)\/(\d+)\]/);
-    if(m)relleno.style.width=(100*m[1]/m[2])+"%";
+const SB_URL = 'https://suiwfetsibpdonekjjvc.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN1aXdmZXRzaWJwZG9uZWtqanZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNjUzMzAsImV4cCI6MjExMTY0MTMzMH0._4zsXkSXYZe4bLU1sGxCP4ubTUzq77Hwww4o5X1_s8E';
+const sb = supabase.createClient(SB_URL, SB_KEY);
+const g = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function renderInforme(datos) {
+  g('vista').style.display = 'flex';
+  const idx = {}; datos.paginas.forEach((p, i) => idx[p.url] = i);
+  const color = p => String(p.estado).startsWith('2') ? '#2e7d32' : String(p.estado).includes('robots') ? '#b28704' : '#c62828';
+  const ruta = u => { const x = new URL(u); return (x.pathname || '/') + x.search; };
+  const nodos = datos.paginas.map((p, i) => {
+    const r = ruta(p.url); const n = p.variantes ? p.variantes.length : 0;
+    const av = p.detalles && p.detalles.avisos && p.detalles.avisos.length;
+    return { id: i, level: p.profundidad, shape: 'box', margin: 10, title: p.titulo || r, borderWidth: av ? 3 : 1,
+      label: (r.length > 32 ? r.slice(0, 31) + '…' : r) + (n ? '  (+' + n + ')' : ''),
+      color: { background: color(p), border: av ? '#ffb300' : color(p), highlight: { background: '#1565c0', border: '#90caf9' } },
+      font: { color: '#fff', face: 'system-ui', size: 15 } };
   });
-  es.addEventListener("listo",ev=>{
-    hecho=true;const r=JSON.parse(ev.data);
-    relleno.style.width="100%";
-    marco.src=r.url;abrir.href=r.url;resultado.style.display="block";
-    resultado.scrollIntoView({behavior:"smooth"});terminar();
-  });
-  es.addEventListener("fallo",ev=>{hecho=true;err.textContent=JSON.parse(ev.data);terminar();});
-  es.onerror=()=>{if(!hecho){err.textContent="Se perdiÃƒÂ³ la conexiÃƒÂ³n con el servidor.";terminar();}};
+  const arbol = [], extra = [], vistos = new Set();
+  datos.paginas.forEach((p, i) => { if (p.padre && p.padre in idx) { arbol.push({ from: idx[p.padre], to: i, arrows: 'to', color: { color: '#9e9e9e' }, width: 2 }); vistos.add(p.padre + '>' + p.url); } });
+  datos.enlaces.forEach(par => { const a = par[0], b = par[1]; const k = a + '>' + b; if (a in idx && b in idx && a !== b && !vistos.has(k)) { vistos.add(k); extra.push({ id: 'x' + extra.length, from: idx[a], to: idx[b], arrows: 'to', dashes: true, color: { color: '#555' }, smooth: { type: 'curvedCW', roundness: 0.25 } }); } });
+  const aristas = new vis.DataSet(arbol);
+  const red = new vis.Network(g('mapa'), { nodes: new vis.DataSet(nodos), edges: aristas }, {
+    layout: { hierarchical: { direction: 'LR', levelSeparation: 300, nodeSpacing: 70, sortMethod: 'directed' } },
+    physics: false, interaction: { hover: true } });
+  g('secundarios').onchange = e => { e.target.checked ? aristas.add(extra) : aristas.remove(extra.map(x => x.id)); };
+
+  const sec = (t, h, abierto) => '<details' + (abierto ? ' open' : '') + '><summary>' + t + '</summary><div>' + h + '</div></details>';
+  const lista = a => a.length ? '<ul>' + a.join('') + '</ul>' : '<p class="vacio">Nada encontrado</p>';
+  const tabla = o => '<table>' + Object.entries(o || {}).map(e => '<tr><td>' + esc(e[0]) + '</td><td>' + esc(e[1] === '' || e[1] == null ? '—' : e[1]) + '</td></tr>').join('') + '</table>';
+  const enlace = e => '<li>' + esc(e.texto || '(sin texto)') + ' → <a href="' + esc(e.href) + '" target="_blank">' + esc(e.href) + '</a></li>';
+  function detalle(p) {
+    const v = p.variantes && p.variantes.length ? '<p>Variantes (' + p.variantes.length + '): ' + p.variantes.map(x => '<code>' + esc(x) + '</code>').join(' ') + '</p>' : '';
+    let h = '<h3>' + esc(p.titulo || 'Sin título') + '</h3><p><a href="' + esc(p.url) + '" target="_blank">' + esc(p.url) + '</a></p><p>Estado: ' + esc(p.estado) + ' · Profundidad: ' + p.profundidad + '</p>' + v;
+    const d = p.detalles;
+    if (d) {
+      h += (d.avisos && d.avisos.length) ? '<div class="avisos">' + d.avisos.map(a => '⚠ ' + esc(a)).join('<br>') + '</div>' : '<div class="avisos ok">✓ Sin avisos</div>';
+      if (d.diseno) {
+        const col = a => (a || []).map(c => '<code>' + esc(c.valor) + '</code> ×' + c.usos).join(' ');
+        let dz = '<b>Texto:</b> ' + col(d.diseno.coloresTexto) + '<br><b>Fondo:</b> ' + col(d.diseno.coloresFondo) + '<br><b>Tipografías:</b> ' + (d.diseno.tipografias || []).map(f => esc(f.valor)).join(', ');
+        h += sec('Diseño (colores y tipografías)', dz, true);
+      }
+      h += sec('Metadatos', tabla(d.meta));
+      h += sec('Servidor y rendimiento', tabla(Object.assign({}, d.cabeceras, d.rendimiento)));
+      if (d.tecnologias) h += sec('Tecnologías (' + d.tecnologias.length + ')', lista(d.tecnologias.map(t => '<li>' + esc(t) + '</li>')));
+      if (d.encabezados) h += sec('Encabezados (' + d.encabezados.length + ')', lista(d.encabezados.map(x => '<li><b>' + x.nivel + '</b> ' + esc(x.texto) + '</li>')));
+      if (d.texto != null) h += sec('Texto completo (' + d.palabras + ' palabras)', '<div class="texto">' + esc(d.texto) + '</div>');
+      if (d.imagenes) h += sec('Imágenes (' + d.imagenes.length + ')', lista(d.imagenes.map(i => '<li>' + (i.alt ? esc(i.alt) : '<span class="no">sin alt</span>') + ' · ' + i.ancho + '×' + i.alto + '</li>')));
+      if (d.botones) h += sec('Botones (' + d.botones.length + ')', lista(d.botones.map(b => '<li>' + esc(b) + '</li>')));
+      if (d.formularios) h += sec('Formularios (' + d.formularios.length + ')', lista(d.formularios.map(f => '<li>' + esc(f.metodo) + ' ' + esc(f.accion) + '</li>')));
+      if (d.enlacesInternos) h += sec('Enlaces internos (' + d.enlacesInternos.length + ')', lista(d.enlacesInternos.map(enlace)));
+      if (d.enlacesExternos) h += sec('Enlaces externos (' + d.enlacesExternos.length + ')', lista(d.enlacesExternos.map(enlace)));
+      if (d.errores) h += sec('Errores de consola (' + d.errores.length + ')', lista(d.errores.map(x => '<li class="no">' + esc(x) + '</li>')));
+    }
+    if (p.capturaUrl) h += sec('Captura de página completa', '<img class="cap" src="' + esc(p.capturaUrl) + '">', true);
+    g('panel').innerHTML = h;
+  }
+  red.on('click', e => { if (e.nodes.length) detalle(datos.paginas[e.nodes[0]]); });
+  if (datos.paginas.length) detalle(datos.paginas[0]);
+}
+const f = g('f'), btn = g('btn'), estado = g('estado');
+let timer = null;
+function fallo(m) { estado.style.display = 'block'; estado.className = 'err'; estado.textContent = 'Error: ' + m; btn.disabled = false; btn.textContent = 'ANALIZAR'; if (timer) clearInterval(timer); }
+
+f.onsubmit = async e => {
+  e.preventDefault();
+  g('vista').style.display = 'none'; g('mapa').innerHTML = '';
+  estado.style.display = 'block'; estado.className = ''; estado.textContent = 'Enviando a la cola…';
+  btn.disabled = true; btn.textContent = 'ANALIZANDO…';
+  const payload = { url: g('url').value, max_paginas: +g('max').value, profundidad: +g('prof').value, con_parametros: g('params').checked };
+  const { data, error } = await sb.from('analisis').insert(payload).select().single();
+  if (error) { fallo(error.message); return; }
+  estado.textContent = 'En cola. El motor puede tardar hasta ~1 min en despertar…';
+  sondear(data.id);
 };
+
+function sondear(id) {
+  if (timer) clearInterval(timer);
+  timer = setInterval(async () => {
+    const { data, error } = await sb.from('analisis').select('estado,total_paginas,datos,error').eq('id', id).single();
+    if (error || !data) return;
+    if (data.estado === 'en_cola') estado.textContent = 'En cola, esperando al motor…';
+    else if (data.estado === 'procesando') estado.textContent = 'Rastreando el sitio…';
+    else if (data.estado === 'listo') { clearInterval(timer); estado.className = 'ok'; estado.textContent = 'Listo · ' + (data.total_paginas || 0) + ' páginas'; btn.disabled = false; btn.textContent = 'ANALIZAR'; renderInforme(data.datos); }
+    else if (data.estado === 'error') fallo(data.error || 'desconocido');
+  }, 3000);
+}
 </script></body></html>
