@@ -1,4 +1,8 @@
-// Tempira · Motor en la nube (procesa trabajos desde Supabase)
+// --- servidor mínimo para Render (Web Service gratis) ---
+const http = require('http');
+const PUERTO = process.env.PORT || 3000;
+http.createServer((req, res) => { res.writeHead(200, { 'Content-Type': 'text/plain' }); res.end('Tempira motor activo'); }).listen(PUERTO, () => console.log('Salud HTTP en puerto ' + PUERTO));
+// Tempira Â· Motor en la nube (procesa trabajos desde Supabase)
 require('dotenv').config();
 const { createClient } = require('@supabase/supabase-js');
 const { validarURL } = require('./src/seguridad');
@@ -38,14 +42,14 @@ async function procesar(fila) {
     await sb.from('analisis').update({
       estado: 'listo', host: inicio.hostname, total_paginas: datos.paginas.length, datos,
     }).eq('id', fila.id);
-    console.log('Listo ' + fila.url + ' · ' + datos.paginas.length + ' páginas');
+    console.log('Listo ' + fila.url + ' Â· ' + datos.paginas.length + ' pÃ¡ginas');
   } catch (e) {
     await sb.from('analisis').update({ estado: 'error', error: e.message }).eq('id', fila.id);
     console.error('Error en ' + fila.url + ': ' + e.message);
   }
 }
 async function bucle() {
-  console.log('Tempira · motor en marcha, esperando trabajos…');
+  console.log('Tempira Â· motor en marcha, esperando trabajosâ€¦');
   for (;;) {
     try {
       const { data, error } = await sb.from('analisis')
