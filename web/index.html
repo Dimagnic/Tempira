@@ -1,0 +1,86 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tempira</title>
+<style>
+:root{--bg:#0d0d0d;--panel:#151515;--borde:#333;--rojo:#e4151b;--txt:#eee}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh}
+header{padding:20px 24px;border-bottom:1px solid var(--borde);display:flex;align-items:center;gap:10px}
+.logo{font-size:24px;font-weight:800}.logo b{color:#fff}
+.punto{display:inline-block;width:20px;height:20px;background:var(--rojo);border-radius:50%;vertical-align:middle;margin-left:1px}
+main{max-width:900px;margin:0 auto;padding:24px}
+form{display:grid;gap:14px;background:var(--panel);padding:20px;border:1px solid var(--borde);border-radius:12px}
+label{font-size:13px;color:#aaa}
+input[type=url],input[type=number]{width:100%;padding:10px;background:#0d0d0d;border:1px solid var(--borde);border-radius:8px;color:#fff;font-size:15px}
+.fila{display:flex;gap:14px}.fila>div{flex:1}
+button{background:var(--rojo);color:#fff;border:0;padding:12px;border-radius:8px;font-size:16px;font-weight:600;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.barra{height:8px;background:#222;border-radius:4px;overflow:hidden;margin-top:6px;display:none}
+.barra>div{height:100%;width:0;background:var(--rojo);transition:width .3s}
+#consola{display:none;margin-top:6px;background:#000;border:1px solid var(--borde);border-radius:8px;padding:12px;font-family:ui-monospace,monospace;font-size:12px;max-height:200px;overflow:auto;white-space:pre-wrap}
+#resultado{display:none;margin-top:20px}
+iframe{width:100%;height:82vh;border:1px solid var(--borde);border-radius:12px;background:#0d0d0d}
+.aviso{font-size:12px;color:#888}.error{color:#ef5350}
+a{color:#7cc4ff}
+</style><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet"></head><body>
+<header>
+<svg width="168" height="44" viewBox="0 0 168 44" role="img" xmlns="http://www.w3.org/2000/svg" aria-label="Tempira">
+<defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22D3EE"/><stop offset="1" stop-color="#6366F1"/></linearGradient></defs>
+<rect x="4" y="6" width="34" height="34" rx="9" fill="#0B1220" stroke="#1E293B"/>
+<path d="M13 16 H29 M21 16 V30" stroke="#334155" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+<circle cx="13" cy="16" r="3.2" fill="url(#tg)"/>
+<circle cx="29" cy="16" r="3.2" fill="url(#tg)"/>
+<circle cx="21" cy="30" r="3.2" fill="url(#tg)"/>
+<circle cx="21" cy="16" r="7" fill="none" stroke="#EF4444" stroke-opacity="0.3" stroke-width="1.5"/>
+<circle cx="21" cy="16" r="4.4" fill="#EF4444"/>
+<text x="48" y="28" font-family="system-ui,Segoe UI,sans-serif" font-size="20" font-weight="700" fill="#F8FAFC" letter-spacing="0.4">Tempira</text>
+</svg>
+</header>
+<main>
+<form id="f">
+<div><label>URL del sitio</label><input type="url" id="url" placeholder="https://ejemplo.com" required></div>
+<div class="fila">
+<div><label>MÃƒÂ¡x. pÃƒÂ¡ginas</label><input type="number" id="max" value="20" min="1" max="200"></div>
+<div><label>Profundidad</label><input type="number" id="prof" value="2" min="0" max="6"></div>
+</div>
+<label><input type="checkbox" id="params"> Tratar cada parÃƒÂ¡metro como pÃƒÂ¡gina distinta</label>
+<button type="submit" id="btn">Analizar</button>
+<div class="barra" id="barra"><div></div></div>
+<div id="consola"></div>
+<div class="error" id="error"></div>
+<p class="aviso">Tempira solo explora pÃƒÂ¡ginas pÃƒÂºblicas del mismo dominio, respeta robots.txt y no entra en zonas con login.</p>
+</form>
+<div id="resultado">
+<p><a id="abrir" target="_blank">Abrir el informe en otra pestaÃƒÂ±a Ã¢â€ â€”</a></p>
+<iframe id="marco"></iframe>
+</div>
+</main>
+<script>
+const g=i=>document.getElementById(i);
+const f=g("f"),btn=g("btn"),barra=g("barra"),relleno=barra.firstElementChild;
+const consola=g("consola"),err=g("error"),resultado=g("resultado"),marco=g("marco"),abrir=g("abrir");
+let hecho=false;
+f.onsubmit=e=>{
+  e.preventDefault();hecho=false;
+  err.textContent="";consola.textContent="";consola.style.display="block";
+  barra.style.display="block";relleno.style.width="0";resultado.style.display="none";
+  btn.disabled=true;btn.textContent="AnalizandoÃ¢â‚¬Â¦";
+  const q=new URLSearchParams({url:g("url").value,max:g("max").value,prof:g("prof").value,params:g("params").checked?"1":"0"});
+  const es=new EventSource("/analizar?"+q.toString());
+  const terminar=()=>{btn.disabled=false;btn.textContent="Analizar";es.close();};
+  es.addEventListener("log",ev=>{
+    const l=JSON.parse(ev.data);
+    consola.textContent+=l+"\n";consola.scrollTop=consola.scrollHeight;
+    const m=l.match(/\[(\d+)\/(\d+)\]/);
+    if(m)relleno.style.width=(100*m[1]/m[2])+"%";
+  });
+  es.addEventListener("listo",ev=>{
+    hecho=true;const r=JSON.parse(ev.data);
+    relleno.style.width="100%";
+    marco.src=r.url;abrir.href=r.url;resultado.style.display="block";
+    resultado.scrollIntoView({behavior:"smooth"});terminar();
+  });
+  es.addEventListener("fallo",ev=>{hecho=true;err.textContent=JSON.parse(ev.data);terminar();});
+  es.onerror=()=>{if(!hecho){err.textContent="Se perdiÃƒÂ³ la conexiÃƒÂ³n con el servidor.";terminar();}};
+};
+</script></body></html>

@@ -1,0 +1,13 @@
+{
+  "name": "tempira",
+  "version": "0.1.0",
+  "description": "Tempira: explorador local y responsable de sitios web con mapa visual e informe autónomo",
+  "main": "tempira.js",
+  "scripts": { "start": "node tempira.js" },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "playwright": "^1.48.0",
+    "robots-parser": "^3.0.1",
+    "vis-network": "^9.1.9"
+  }
+}
