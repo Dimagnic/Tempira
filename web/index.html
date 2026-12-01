@@ -54,13 +54,13 @@ td:first-child{color:#999;white-space:nowrap;word-break:normal}
 <form id="f">
 <div><label>URL del sitio</label><input type="url" id="url" placeholder="https://ejemplo.com" required></div>
 <div class="fila">
-<div><label>Máx. páginas</label><input type="number" id="max" value="20" min="1" max="200"></div>
-<div><label>Profundidad</label><input type="number" id="prof" value="2" min="0" max="6"></div>
+<div><label>MÃ¡x. pÃ¡ginas</label><input type="number" id="max" value="20" min="1" max="50"></div>
+<div><label>Profundidad</label><input type="number" id="prof" value="2" min="0" max="4"></div>
 </div>
-<label><input type="checkbox" id="params"> Tratar cada parámetro como página distinta</label>
+<label><input type="checkbox" id="params"> Tratar cada parÃ¡metro como pÃ¡gina distinta</label>
 <button type="submit" id="btn">ANALIZAR</button>
 <div id="estado"></div>
-<p class="aviso">Tempira explora páginas públicas del mismo dominio, respeta robots.txt y no entra en zonas con login. El motor gratuito puede tardar hasta un minuto en despertar la primera vez.</p>
+<p class="aviso">Tempira explora pÃ¡ginas pÃºblicas del mismo dominio, respeta robots.txt y no entra en zonas con login. El motor gratuito puede tardar hasta un minuto en despertar la primera vez.</p>
 </form>
 <div id="vista"><div id="mapa"></div><div id="panel"></div></div>
 <p style="margin-top:12px"><label style="font-size:13px"><input type="checkbox" id="secundarios"> Mostrar enlaces secundarios en el mapa</label></p>
@@ -80,7 +80,7 @@ function renderInforme(datos) {
     const r = ruta(p.url); const n = p.variantes ? p.variantes.length : 0;
     const av = p.detalles && p.detalles.avisos && p.detalles.avisos.length;
     return { id: i, level: p.profundidad, shape: 'box', margin: 10, title: p.titulo || r, borderWidth: av ? 3 : 1,
-      label: (r.length > 32 ? r.slice(0, 31) + '…' : r) + (n ? '  (+' + n + ')' : ''),
+      label: (r.length > 32 ? r.slice(0, 31) + 'â€¦' : r) + (n ? '  (+' + n + ')' : ''),
       color: { background: color(p), border: av ? '#ffb300' : color(p), highlight: { background: '#1565c0', border: '#90caf9' } },
       font: { color: '#fff', face: 'system-ui', size: 15 } };
   });
@@ -95,32 +95,32 @@ function renderInforme(datos) {
 
   const sec = (t, h, abierto) => '<details' + (abierto ? ' open' : '') + '><summary>' + t + '</summary><div>' + h + '</div></details>';
   const lista = a => a.length ? '<ul>' + a.join('') + '</ul>' : '<p class="vacio">Nada encontrado</p>';
-  const tabla = o => '<table>' + Object.entries(o || {}).map(e => '<tr><td>' + esc(e[0]) + '</td><td>' + esc(e[1] === '' || e[1] == null ? '—' : e[1]) + '</td></tr>').join('') + '</table>';
-  const enlace = e => '<li>' + esc(e.texto || '(sin texto)') + ' → <a href="' + esc(e.href) + '" target="_blank">' + esc(e.href) + '</a></li>';
+  const tabla = o => '<table>' + Object.entries(o || {}).map(e => '<tr><td>' + esc(e[0]) + '</td><td>' + esc(e[1] === '' || e[1] == null ? 'â€”' : e[1]) + '</td></tr>').join('') + '</table>';
+  const enlace = e => '<li>' + esc(e.texto || '(sin texto)') + ' â†’ <a href="' + esc(e.href) + '" target="_blank">' + esc(e.href) + '</a></li>';
   function detalle(p) {
     const v = p.variantes && p.variantes.length ? '<p>Variantes (' + p.variantes.length + '): ' + p.variantes.map(x => '<code>' + esc(x) + '</code>').join(' ') + '</p>' : '';
-    let h = '<h3>' + esc(p.titulo || 'Sin título') + '</h3><p><a href="' + esc(p.url) + '" target="_blank">' + esc(p.url) + '</a></p><p>Estado: ' + esc(p.estado) + ' · Profundidad: ' + p.profundidad + '</p>' + v;
+    let h = '<h3>' + esc(p.titulo || 'Sin tÃ­tulo') + '</h3><p><a href="' + esc(p.url) + '" target="_blank">' + esc(p.url) + '</a></p><p>Estado: ' + esc(p.estado) + ' Â· Profundidad: ' + p.profundidad + '</p>' + v;
     const d = p.detalles;
     if (d) {
-      h += (d.avisos && d.avisos.length) ? '<div class="avisos">' + d.avisos.map(a => '⚠ ' + esc(a)).join('<br>') + '</div>' : '<div class="avisos ok">✓ Sin avisos</div>';
+      h += (d.avisos && d.avisos.length) ? '<div class="avisos">' + d.avisos.map(a => 'âš  ' + esc(a)).join('<br>') + '</div>' : '<div class="avisos ok">âœ“ Sin avisos</div>';
       if (d.diseno) {
-        const col = a => (a || []).map(c => '<code>' + esc(c.valor) + '</code> ×' + c.usos).join(' ');
-        let dz = '<b>Texto:</b> ' + col(d.diseno.coloresTexto) + '<br><b>Fondo:</b> ' + col(d.diseno.coloresFondo) + '<br><b>Tipografías:</b> ' + (d.diseno.tipografias || []).map(f => esc(f.valor)).join(', ');
-        h += sec('Diseño (colores y tipografías)', dz, true);
+        const col = a => (a || []).map(c => '<code>' + esc(c.valor) + '</code> Ã—' + c.usos).join(' ');
+        let dz = '<b>Texto:</b> ' + col(d.diseno.coloresTexto) + '<br><b>Fondo:</b> ' + col(d.diseno.coloresFondo) + '<br><b>TipografÃ­as:</b> ' + (d.diseno.tipografias || []).map(f => esc(f.valor)).join(', ');
+        h += sec('DiseÃ±o (colores y tipografÃ­as)', dz, true);
       }
       h += sec('Metadatos', tabla(d.meta));
       h += sec('Servidor y rendimiento', tabla(Object.assign({}, d.cabeceras, d.rendimiento)));
-      if (d.tecnologias) h += sec('Tecnologías (' + d.tecnologias.length + ')', lista(d.tecnologias.map(t => '<li>' + esc(t) + '</li>')));
+      if (d.tecnologias) h += sec('TecnologÃ­as (' + d.tecnologias.length + ')', lista(d.tecnologias.map(t => '<li>' + esc(t) + '</li>')));
       if (d.encabezados) h += sec('Encabezados (' + d.encabezados.length + ')', lista(d.encabezados.map(x => '<li><b>' + x.nivel + '</b> ' + esc(x.texto) + '</li>')));
       if (d.texto != null) h += sec('Texto completo (' + d.palabras + ' palabras)', '<div class="texto">' + esc(d.texto) + '</div>');
-      if (d.imagenes) h += sec('Imágenes (' + d.imagenes.length + ')', lista(d.imagenes.map(i => '<li>' + (i.alt ? esc(i.alt) : '<span class="no">sin alt</span>') + ' · ' + i.ancho + '×' + i.alto + '</li>')));
+      if (d.imagenes) h += sec('ImÃ¡genes (' + d.imagenes.length + ')', lista(d.imagenes.map(i => '<li>' + (i.alt ? esc(i.alt) : '<span class="no">sin alt</span>') + ' Â· ' + i.ancho + 'Ã—' + i.alto + '</li>')));
       if (d.botones) h += sec('Botones (' + d.botones.length + ')', lista(d.botones.map(b => '<li>' + esc(b) + '</li>')));
       if (d.formularios) h += sec('Formularios (' + d.formularios.length + ')', lista(d.formularios.map(f => '<li>' + esc(f.metodo) + ' ' + esc(f.accion) + '</li>')));
       if (d.enlacesInternos) h += sec('Enlaces internos (' + d.enlacesInternos.length + ')', lista(d.enlacesInternos.map(enlace)));
       if (d.enlacesExternos) h += sec('Enlaces externos (' + d.enlacesExternos.length + ')', lista(d.enlacesExternos.map(enlace)));
       if (d.errores) h += sec('Errores de consola (' + d.errores.length + ')', lista(d.errores.map(x => '<li class="no">' + esc(x) + '</li>')));
     }
-    if (p.capturaUrl) h += sec('Captura de página completa', '<img class="cap" src="' + esc(p.capturaUrl) + '">', true);
+    if (p.capturaUrl) h += sec('Captura de pÃ¡gina completa', '<img class="cap" src="' + esc(p.capturaUrl) + '">', true);
     g('panel').innerHTML = h;
   }
   red.on('click', e => { if (e.nodes.length) detalle(datos.paginas[e.nodes[0]]); });
@@ -133,12 +133,12 @@ function fallo(m) { estado.style.display = 'block'; estado.className = 'err'; es
 f.onsubmit = async e => {
   e.preventDefault();
   g('vista').style.display = 'none'; g('mapa').innerHTML = '';
-  estado.style.display = 'block'; estado.className = ''; estado.textContent = 'Enviando a la cola…';
-  btn.disabled = true; btn.textContent = 'ANALIZANDO…';
+  estado.style.display = 'block'; estado.className = ''; estado.textContent = 'Enviando a la colaâ€¦';
+  btn.disabled = true; btn.textContent = 'ANALIZANDOâ€¦';
   const payload = { url: g('url').value, max_paginas: +g('max').value, profundidad: +g('prof').value, con_parametros: g('params').checked };
   const { data, error } = await sb.from('analisis').insert(payload).select().single();
   if (error) { fallo(error.message); return; }
-  estado.textContent = 'En cola. El motor puede tardar hasta ~1 min en despertar…';
+  estado.textContent = 'En cola. El motor puede tardar hasta ~1 min en despertarâ€¦';
   sondear(data.id);
 };
 
@@ -147,9 +147,9 @@ function sondear(id) {
   timer = setInterval(async () => {
     const { data, error } = await sb.from('analisis').select('estado,total_paginas,datos,error').eq('id', id).single();
     if (error || !data) return;
-    if (data.estado === 'en_cola') estado.textContent = 'En cola, esperando al motor…';
-    else if (data.estado === 'procesando') estado.textContent = 'Rastreando el sitio…';
-    else if (data.estado === 'listo') { clearInterval(timer); estado.className = 'ok'; estado.textContent = 'Listo · ' + (data.total_paginas || 0) + ' páginas'; btn.disabled = false; btn.textContent = 'ANALIZAR'; renderInforme(data.datos); }
+    if (data.estado === 'en_cola') estado.textContent = 'En cola, esperando al motorâ€¦';
+    else if (data.estado === 'procesando') estado.textContent = 'Rastreando el sitioâ€¦';
+    else if (data.estado === 'listo') { clearInterval(timer); estado.className = 'ok'; estado.textContent = 'Listo Â· ' + (data.total_paginas || 0) + ' pÃ¡ginas'; btn.disabled = false; btn.textContent = 'ANALIZAR'; renderInforme(data.datos); }
     else if (data.estado === 'error') fallo(data.error || 'desconocido');
   }, 3000);
 }

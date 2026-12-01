@@ -1,4 +1,4 @@
-// Tempira · Módulo rastreador
+// Tempira Ã‚Â· MÃƒÂ³dulo rastreador
 const { chromium } = require('playwright');
 const robotsParser = require('robots-parser');
 const { hostSeguro } = require('./seguridad');
@@ -63,7 +63,7 @@ async function rastrear(inicio, { maxPaginas = 30, maxProfundidad = 3, pausa = 1
       errores = [];
       const res = await pagina.goto(visitar, { waitUntil: 'load', timeout: 30000 });
       info.estado = res ? res.status() : 'sin respuesta';
-      if (!pagina.url().startsWith(origen)) throw new Error('redirigió fuera del dominio');
+      if (!pagina.url().startsWith(origen)) throw new Error('redirigiÃƒÂ³ fuera del dominio');
       info.titulo = await pagina.title();
 
       if (res && res.ok()) {
@@ -71,7 +71,7 @@ async function rastrear(inicio, { maxPaginas = 30, maxProfundidad = 3, pausa = 1
         info.detalles.diseno = await extraerDiseno(pagina);
         info.detalles.secciones = await extraerSecciones(pagina);
         info.detalles.avisos = revisar(info.detalles, info.titulo);
-        info.captura = (await pagina.screenshot({ type: 'jpeg', quality: 55, fullPage: true })).toString('base64');
+        info.captura = (await pagina.screenshot({ type: 'jpeg', quality: 45, fullPage: false })).toString('base64');
       }
 
       const hrefs = await pagina.$$eval('a[href]', as => as.map(a => a.href));
@@ -88,7 +88,7 @@ async function rastrear(inicio, { maxPaginas = 30, maxProfundidad = 3, pausa = 1
     } catch (e) { info.estado = 'error: ' + e.message.split('\n')[0]; }
 
     paginas.push(info);
-    const av = info.detalles ? ` · ${info.detalles.avisos.length} avisos` : '';
+    const av = info.detalles ? ` Ã‚Â· ${info.detalles.avisos.length} avisos` : '';
     console.log(`[${paginas.length}/${maxPaginas}] ${info.estado}${av}  ${url}`);
     await esperar(pausa);
   }
