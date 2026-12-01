@@ -63,6 +63,7 @@ td:first-child{color:#999;white-space:nowrap;word-break:normal}
 <p class="aviso">Tempira explora p&aacute;ginas p&uacute;blicas del mismo dominio, respeta robots.txt y no entra en zonas con login. El motor gratuito puede tardar hasta un minuto en despertar la primera vez.</p>
 </form>
 <div id="vista"><div id="mapa"></div><div id="panel"></div></div>
+<p style="margin-top:12px"><button type="button" id="descargar" style="display:none;background:#0B1220;border:1px solid var(--cian);color:var(--cian);padding:10px 16px;border-radius:8px;cursor:pointer;font-family:Chakra Petch,system-ui,sans-serif;letter-spacing:1px">&#x2B07; DESCARGAR PAQUETE PARA IA</button></p>
 <p style="margin-top:12px"><label style="font-size:13px"><input type="checkbox" id="secundarios"> Mostrar enlaces secundarios en el mapa</label></p>
 </main>
 <script>
@@ -71,6 +72,46 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
 const sb = supabase.createClient(SB_URL, SB_KEY);
 const g = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let ULTIMO_DATOS = null;
+
+function limpiarHtml(s){ return String(s||'').replace(/<script[\s\S]*?<\/script>/gi,'').replace(/<style[\s\S]*?<\/style>/gi,'').replace(/<!--[\s\S]*?-->/g,'').replace(/\s+/g,' ').trim().slice(0,3000); }
+
+function armarPaquete(datos){
+  const host = (()=>{ try { return new URL(datos.inicio).hostname; } catch { return 'sitio'; } })();
+  let md = '# Tempira - Paquete para IA\n\n> Sitio: '+datos.inicio+'  \n> Fecha: '+datos.fecha+'  \n> Paginas: '+datos.paginas.length+'\n\n';
+  md += 'Contenido del sitio por pagina: estructura HTML por seccion, colores, tipografias y textos. Para reconstruir o redisenar las interfaces.\n\n---\n';
+  for(const p of datos.paginas.filter(x=>x.detalles)){
+    const d = p.detalles;
+    let ruta='/'; try{ ruta = new URL(p.url).pathname||'/'; }catch{}
+    md += '\n## '+(p.titulo||ruta)+'\n\n- URL: '+p.url+'\n- Ruta: `'+ruta+'`\n- Estado: '+p.estado+'\n\n';
+    if(d.meta && d.meta.descripcion) md += '**Descripcion:** '+d.meta.descripcion+'\n\n';
+    if(d.diseno){
+      const col = a => (a||[]).map(c=>'`'+c.valor+'` (x'+c.usos+')').join('  ');
+      md += '### Diseno\n\n**Colores de texto:** '+col(d.diseno.coloresTexto)+'\n\n**Colores de fondo:** '+col(d.diseno.coloresFondo)+'\n\n**Tipografias:** '+(d.diseno.tipografias||[]).map(f=>f.valor).join(', ')+'\n\n';
+      if(d.diseno.botones && d.diseno.botones.length) md += '**Botones:** '+d.diseno.botones.map(b=>'fondo `'+b.fondo+'` / texto `'+(b.texto||'-')+'`').join('  ')+'\n\n';
+    }
+    if(d.encabezados && d.encabezados.length){ md += '### Encabezados\n\n'; d.encabezados.forEach(x=>{ md += '- **'+x.nivel+'** '+x.texto+'\n'; }); md += '\n'; }
+    if(d.texto!=null) md += '### Texto\n\n'+String(d.texto).trim()+'\n\n';
+    if(d.secciones && d.secciones.length){
+      md += '### Estructura (HTML por seccion)\n\n';
+      d.secciones.forEach(s=>{ md += '**<'+s.etiqueta+'>**'+(s.clase?' `'+s.clase+'`':'')+'\n\n```html\n'+limpiarHtml(s.html)+'\n```\n\n'; });
+    }
+    md += '\n---\n';
+  }
+  return { md, host };
+}
+
+function descargarPaquete(){
+  if(!ULTIMO_DATOS) return;
+  const { md, host } = armarPaquete(ULTIMO_DATOS);
+  const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'tempira-paquete-'+host+'.md';
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(a.href);
+}
+g('descargar').onclick = descargarPaquete;
 function renderInforme(datos) {
   g('vista').style.display = 'flex';
   const idx = {}; datos.paginas.forEach((p, i) => idx[p.url] = i);
@@ -149,7 +190,7 @@ function sondear(id) {
     if (error || !data) return;
     if (data.estado === 'en_cola') estado.textContent = 'En cola, esperando al motor\u2026';
     else if (data.estado === 'procesando') estado.textContent = 'Rastreando el sitio\u2026';
-    else if (data.estado === 'listo') { clearInterval(timer); estado.className = 'ok'; estado.textContent = 'Listo \u00b7 ' + (data.total_paginas || 0) + ' p\u00e1ginas'; btn.disabled = false; btn.textContent = 'ANALIZAR'; renderInforme(data.datos); }
+    else if (data.estado === 'listo') { clearInterval(timer); estado.className = 'ok'; estado.textContent = 'Listo \u00b7 ' + (data.total_paginas || 0) + ' p\u00e1ginas'; btn.disabled = false; btn.textContent = 'ANALIZAR'; ULTIMO_DATOS = data.datos; g('descargar').style.display = 'inline-block'; renderInforme(data.datos); }
     else if (data.estado === 'error') fallo(data.error || 'desconocido');
   }, 3000);
 }
