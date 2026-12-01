@@ -14,7 +14,7 @@ async function procesar(fila) {
     })();
     const { inicio: ini, datos } = await Promise.race([trabajo, reloj]);
     await sb.from('analisis').update({ estado: 'listo', host: ini.hostname, total_paginas: datos.paginas.length, datos }).eq('id', fila.id);
-    console.log('Listo ' + fila.url + ' · ' + datos.paginas.length + ' páginas');
+    console.log('Listo ' + fila.url + ' Ã‚Â· ' + datos.paginas.length + ' pÃƒÂ¡ginas');
   } catch (e) {
     await sb.from('analisis').update({ estado: 'error', error: e.message }).eq('id', fila.id);
     console.error('Error en ' + fila.url + ': ' + e.message);
@@ -23,8 +23,8 @@ async function procesar(fila) {
 
 async function bucle() {
   // Al arrancar, libera trabajos que quedaron colgados de una corrida anterior
-  await sb.from('analisis').update({ estado: 'error', error: 'Interrumpido (reinicio del motor)' }).eq('estado', 'procesando');
-  console.log('Tempira · motor en marcha, esperando trabajos…');
+  try { await sb.from('analisis').update({ estado: 'error', error: 'Interrumpido (reinicio del motor)' }).eq('estado', 'procesando'); } catch (e) { console.error('No se pudo limpiar colgados: ' + e.message); }
+  console.log('Tempira Ã‚Â· motor en marcha, esperando trabajosÃ¢â‚¬Â¦');
   for (;;) {
     try {
       const fila = await tomarTrabajo();
